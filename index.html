@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Nutri-Level Indonesia</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #1a7a4a;
+    --green-mid:  #5aab2e;
+    --yellow:     #f5a623;
+    --red:        #d0212a;
+    --green-dark-bg: #0d5c36;
+    --green-mid-bg:  #3d8c1a;
+    --yellow-bg:     #d4880a;
+    --red-bg:        #a81520;
+    --page-bg: #f2f4f0;
+    --card-bg: #ffffff;
+    --text-primary: #1a1c18;
+    --text-secondary: #5a5f52;
+    --text-muted: #8a9080;
+    --border: #dde0d8;
+    --accent: #1a7a4a;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--page-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--green-dark);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Arial Black, sans-serif;
+    font-size: 18px;
+    color: white;
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+  .logo-text { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .logo-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .header-badge {
+    margin-left: auto;
+    font-size: 11px;
+    background: #e8f5ee;
+    color: var(--green-dark);
+    border: 1px solid #b8dfc9;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-weight: 600;
+  }
+
+  /* ---- MAIN LAYOUT ---- */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  /* ---- SECTION TITLE ---- */
+  .section-eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--green-dark);
+    margin-bottom: 6px;
+  }
+  .section-title {
+    font-size: 26px; font-weight: 700; color: var(--text-primary);
+    line-height: 1.25; margin-bottom: 8px;
+  }
+  .section-desc {
+    font-size: 14px; color: var(--text-secondary); line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  /* ---- STEP NAV ---- */
+  .step-nav {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 2rem;
+  }
+  .step-pill {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--border); color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    transition: all 0.2s;
+  }
+  .step-pill.done .step-num { background: var(--green-dark); color: #fff; }
+  .step-pill.active .step-num { background: var(--green-dark); color: #fff; }
+  .step-pill.active { color: var(--green-dark); }
+  .step-line { flex: 1; height: 1px; background: var(--border); }
+  .step-line.done { background: var(--green-dark); }
+
+  /* ---- CARD ---- */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+  }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .card-hint { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 1.25rem; }
+
+  /* ---- RADIO OPTIONS ---- */
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .radio-opt:hover { border-color: #9cc9b0; background: #f8fdf9; }
+  .radio-opt.selected { border-color: var(--green-dark); background: #eaf7f0; }
+  .radio-opt input[type=radio] { margin-top: 2px; accent-color: var(--green-dark); width: 16px; height: 16px; flex-shrink: 0; }
+  .radio-opt-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .radio-opt-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ---- INPUTS ---- */
+  .input-group { margin-bottom: 1.25rem; }
+  .input-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+  .input-row { display: flex; align-items: center; gap: 8px; }
+  .input-row input[type=number] {
+    width: 120px; padding: 10px 12px;
+    font-size: 16px; font-family: inherit; font-weight: 600;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text-primary);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .input-row input[type=number]:focus { border-color: var(--green-dark); box-shadow: 0 0 0 3px #d0ede0; }
+  .input-row input[type=number]::placeholder { color: #c0c8bc; font-weight: 400; }
+  .input-unit { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+  .input-note { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ---- BUTTONS ---- */
+  .btn-row { display: flex; gap: 8px; margin-top: 1.5rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--green-dark); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 11px 22px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #155e37; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { background: #b0c4b8; cursor: not-allowed; }
+  .btn-secondary {
+    background: #fff; color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 11px 20px;
+    font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: #f5f7f3; }
+  .btn-download {
+    background: var(--green-dark); color: #fff;
+    border: none; border-radius: 10px; padding: 10px 18px;
+    font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-download:hover { background: #155e37; }
+  .btn-download svg { width: 16px; height: 16px; }
+
+  /* ---- STEPS DISPLAY ---- */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  /* ---- REFERENCE TABLE ---- */
+  .ref-table {
+    width: 100%; font-size: 12px; border-collapse: collapse; margin-top: 0.5rem;
+  }
+  .ref-table th {
+    padding: 7px 10px; font-weight: 700;
+    text-align: center;
+  }
+  .ref-table td { padding: 6px 10px; border-top: 1px solid var(--border); }
+  .ref-table td:first-child { font-weight: 600; color: var(--text-secondary); }
+  .ref-table td:not(:first-child) { text-align: center; color: var(--text-secondary); }
+  .lv-A { background: var(--green-dark); color: #fff; font-family: Arial Black; font-size: 13px; }
+  .lv-B { background: var(--green-mid); color: #fff; font-family: Arial Black; font-size: 13px; }
+  .lv-C { background: var(--yellow); color: #fff; font-family: Arial Black; font-size: 13px; }
+  .lv-D { background: var(--red); color: #fff; font-family: Arial Black; font-size: 13px; }
+  .ref-th-A { color: var(--green-dark); }
+  .ref-th-B { color: var(--green-mid); }
+  .ref-th-C { color: var(--yellow-bg); }
+  .ref-th-D { color: var(--red); }
+
+  /* ---- RIGHT PANEL (sticky preview) ---- */
+  .preview-panel {
+    position: sticky;
+    top: 84px;
+  }
+  .preview-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+  }
+  .preview-title { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ---- NUTRI-LEVEL LABEL SVG PREVIEW ---- */
+  #label-container {
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0;
+  }
+  #label-svg {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  /* ---- RESULT BREAKDOWN ---- */
+  .breakdown-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .br-label { flex: 1; color: var(--text-secondary); font-weight: 500; }
+  .br-val { font-weight: 700; color: var(--text-primary); min-width: 60px; text-align: right; }
+  .br-badge {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Arial Black, sans-serif;
+    font-size: 12px; color: #fff; font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .result-final {
+    text-align: center; padding: 1rem 0;
+  }
+  .result-final-label {
+    font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;
+  }
+  .result-final-grade {
+    font-size: 48px; font-family: Arial Black, sans-serif; font-weight: 900;
+    line-height: 1;
+  }
+  .result-desc {
+    font-size: 13px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5;
+  }
+
+  /* ---- PLACEHOLDER STATE ---- */
+  .preview-placeholder {
+    text-align: center; padding: 2rem 1rem;
+    color: var(--text-muted); font-size: 13px; line-height: 1.6;
+  }
+  .preview-placeholder .ph-icon {
+    font-size: 40px; display: block; margin-bottom: 10px;
+    filter: grayscale(1); opacity: 0.4;
+  }
+
+  /* ---- INFO BOX ---- */
+  .info-box {
+    background: #eaf7f0; border: 1px solid #b8dfc9;
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 12px; color: #0d5c36; line-height: 1.55;
+    margin-top: 0.75rem;
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    text-align: center; padding: 2rem;
+    font-size: 12px; color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  /* Hidden canvas label for download */
+  #label-canvas-wrapper {
+    position: absolute; left: -9999px; top: -9999px;
+    width: 400px; padding: 24px;
+    background: white;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">NL</div>
+  <div>
+    <div class="logo-text">Kalkulator Nutri-Level</div>
+    <div class="logo-sub">Indonesia · KMK HK.01.07/MENKES/301/2026</div>
+  </div>
+  <div class="header-badge">Minuman Siap Saji</div>
+</header>
+
+<main>
+  <!-- LEFT: FORM -->
+  <div class="left-panel">
+    <div class="section-eyebrow">Berdasarkan regulasi resmi</div>
+    <h1 class="section-title">Tentukan Nutri-Level<br>minuman Anda</h1>
+    <p class="section-desc">Isi kandungan gizi per 100 ml untuk menentukan klasifikasi A–D dan mengunduh label resmi sesuai KMK No. HK.01.07/MENKES/301/2026.</p>
+
+    <!-- Step nav -->
+    <div class="step-nav" id="stepNav">
+      <div class="step-pill active" id="pill0"><div class="step-num">1</div>Pemanis</div>
+      <div class="step-line" id="line01"></div>
+      <div class="step-pill" id="pill1"><div class="step-num">2</div>Gula & Garam</div>
+      <div class="step-line" id="line12"></div>
+      <div class="step-pill" id="pill2"><div class="step-num">3</div>Lemak</div>
+      <div class="step-line" id="line23"></div>
+      <div class="step-pill" id="pill3"><div class="step-num">4</div>Hasil</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-panel active" id="panel0">
+      <div class="card">
+        <div class="card-title">Penggunaan bahan tambahan pemanis</div>
+        <div class="card-hint">Termasuk pemanis alami (stevia, sorbitol, xylitol) dan pemanis buatan (aspartam, sakarin, sukralosa), baik ditambahkan langsung maupun ikutan (carry over).</div>
+        <div class="radio-group">
+          <label class="radio-opt" id="opt-no">
+            <input type="radio" name="pemanis" value="no">
+            <div>
+              <div class="radio-opt-title">Tidak mengandung pemanis tambahan</div>
+              <div class="radio-opt-desc">Hanya menggunakan pemanis alami bawaan bahan (mis. laktosa, fruktosa alami dari buah)</div>
+            </div>
+          </label>
+          <label class="radio-opt" id="opt-alami">
+            <input type="radio" name="pemanis" value="alami">
+            <div>
+              <div class="radio-opt-title">Menggunakan pemanis alami tambahan</div>
+              <div class="radio-opt-desc">Stevia, sorbitol, xylitol, eritritol, atau sejenisnya ditambahkan</div>
+            </div>
+          </label>
+          <label class="radio-opt" id="opt-buatan">
+            <input type="radio" name="pemanis" value="buatan">
+            <div>
+              <div class="radio-opt-title">Menggunakan pemanis buatan</div>
+              <div class="radio-opt-desc">Aspartam, sakarin, sukralosa, asesulfam-K, atau sejenisnya</div>
+            </div>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-next0" disabled onclick="goTo(1)">Lanjut →</button>
+        </div>
+      </div>
+      <div class="card" style="background:#f8fdf9">
+        <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.05em;">Tabel Referensi Level</div>
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th class="ref-th-A">A</th>
+              <th class="ref-th-B">B</th>
+              <th class="ref-th-C">C</th>
+              <th class="ref-th-D">D</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gula (g/100ml)</td>
+              <td>≤ 1*</td><td>1–5</td><td>5–10</td><td>> 10</td>
+            </tr>
+            <tr>
+              <td>Garam Na (mg/100ml)</td>
+              <td>≤ 5</td><td>5–120</td><td>120–500</td><td>> 500</td>
+            </tr>
+            <tr>
+              <td>Lemak jenuh (g/100ml)</td>
+              <td>≤ 0,7</td><td>0,7–1,2</td><td>1,2–2,8</td><td>> 2,8</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="info-box">* Level A hanya bisa dicapai jika <strong>tidak ada pemanis tambahan</strong> sama sekali. Jika menggunakan pemanis alami tambahan, minimum Level B.</div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-panel" id="panel1">
+      <div class="card">
+        <div class="card-title">Kandungan gula dan garam</div>
+        <div class="card-hint">Masukkan nilai per 100 ml dari hasil uji laboratorium atau konversi dari Informasi Nilai Gizi per saji.</div>
+
+        <div class="input-group">
+          <label class="input-label">Total gula per 100 ml <span style="font-weight:400;color:var(--text-muted)">(dikurangi laktosa jika tercantum)</span></label>
+          <div class="input-row">
+            <input type="number" id="inp-gula" min="0" step="0.1" placeholder="mis. 6.5">
+            <span class="input-unit">g / 100 ml</span>
+          </div>
+          <div class="input-note">Gula = seluruh monosakarida + disakarida, tidak termasuk laktosa</div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Kandungan natrium (garam) per 100 ml</label>
+          <div class="input-row">
+            <input type="number" id="inp-garam" min="0" step="1" placeholder="mis. 80">
+            <span class="input-unit">mg / 100 ml</span>
+          </div>
+          <div class="input-note">Diperoleh dari hasil analisis kandungan natrium</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goTo(0)">← Kembali</button>
+          <button class="btn-primary" onclick="goTo(2)">Lanjut →</button>
+        </div>
+      </div>
+
+      <div class="card" style="background:#fffbf0; border-color:#f5dea0;">
+        <div style="font-size:12px; font-weight:700; color:#8a6a00; margin-bottom:8px;">💡 Cara konversi per saji → per 100 ml</div>
+        <div style="font-size:13px; color:#6a5000; line-height:1.6;">
+          Nilai per 100 ml = (Nilai per saji ÷ Volume saji ml) × 100<br>
+          <span style="color:#8a6a00; font-size:12px;">Contoh: 19g gula / 250ml saji → 19 ÷ 250 × 100 = <strong>7,6 g/100ml</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-panel" id="panel2">
+      <div class="card">
+        <div class="card-title">Kandungan lemak jenuh</div>
+        <div class="card-hint">Masukkan kandungan lemak jenuh (saturated fat) per 100 ml sesuai hasil uji laboratorium yang terakreditasi.</div>
+
+        <div class="input-group">
+          <label class="input-label">Lemak jenuh per 100 ml</label>
+          <div class="input-row">
+            <input type="number" id="inp-lemak" min="0" step="0.1" placeholder="mis. 1.5">
+            <span class="input-unit">g / 100 ml</span>
+          </div>
+          <div class="input-note">Diperoleh dari hasil analisis kandungan lemak jenuh</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goTo(1)">← Kembali</button>
+          <button class="btn-primary" onclick="calculate()">Hitung & lihat hasil →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step-panel" id="panel3">
+      <div class="card">
+        <div class="card-title">Rincian klasifikasi</div>
+        <div id="breakdown-rows"></div>
+        <div class="info-box" id="result-info" style="margin-top:1rem;"></div>
+      </div>
+      <div class="card" style="background:#f8fdf9;">
+        <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+          <strong>Catatan regulasi:</strong> Nutri-level wajib dicantumkan pada daftar menu, kemasan, brosur, aplikasi elektronik, dll. Berlaku untuk pelaku usaha skala besar setelah 2 tahun sejak penetapan batas maksimal kandungan GGL.
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goTo(2)">← Ubah input</button>
+        <button class="btn-secondary" onclick="resetAll()">Hitung ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: PREVIEW -->
+  <div class="preview-panel">
+    <div class="preview-card">
+      <div class="preview-title">Preview Label</div>
+      <div id="preview-content">
+        <div class="preview-placeholder">
+          <span class="ph-icon">🏷️</span>
+          Isi form di sebelah kiri untuk melihat preview label Nutri-Level sesuai regulasi.
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-card" id="download-card" style="display:none;">
+      <div class="preview-title">Unduh Label</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-download" onclick="downloadLabel('horizontal')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Unduh Label Horizontal
+        </button>
+        <button class="btn-download" style="background:#0d5c36;" onclick="downloadLabel('vertical')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Unduh Label Vertikal
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Hidden wrapper for label export -->
+<div id="label-canvas-wrapper"></div>
+
+<footer>
+  Berdasarkan Keputusan Menteri Kesehatan RI No. HK.01.07/MENKES/301/2026 tentang Pencantuman Label Gizi dan Pesan Kesehatan pada Pangan Olahan Siap Saji · Ditetapkan 14 April 2026
+</footer>
+
+<script>
+const COLORS = {
+  A: { bg: '#1a7a4a', circle: '#1a7a4a', text: '#fff' },
+  B: { bg: '#5aab2e', circle: '#5aab2e', text: '#fff' },
+  C: { bg: '#f5a623', circle: '#f5a623', text: '#fff' },
+  D: { bg: '#d0212a', circle: '#d0212a', text: '#fff' }
+};
+
+const DESCS = {
+  A: 'Kandungan gula, garam, dan lemak jenuh sangat rendah. Pilihan terbaik untuk kesehatan.',
+  B: 'Kandungan gula, garam, dan lemak jenuh rendah. Pilihan yang baik untuk dikonsumsi.',
+  C: 'Kandungan gula, garam, atau lemak cukup tinggi. Konsumsi dengan bijak.',
+  D: 'Kandungan gula, garam, atau lemak tinggi. Batasi konsumsi untuk menjaga kesehatan.'
+};
+
+let state = { step: 0, pemanis: null, gula: null, garam: null, lemak: null, result: null };
+
+// Radio selection
+document.querySelectorAll('input[name="pemanis"]').forEach(r => {
+  r.addEventListener('change', e => {
+    state.pemanis = e.target.value;
+    document.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('selected'));
+    e.target.closest('.radio-opt').classList.add('selected');
+    document.getElementById('btn-next0').disabled = false;
+  });
+});
+
+function goTo(step) {
+  // Validate step 1 inputs
+  if (step === 2) {
+    const gv = document.getElementById('inp-gula').value;
+    const gav = document.getElementById('inp-garam').value;
+    if (gv === '' || gav === '') { alert('Mohon isi kandungan gula dan garam terlebih dahulu.'); return; }
+    state.gula = parseFloat(gv);
+    state.garam = parseFloat(gav);
+  }
+  if (step > 1 && (state.gula === null || state.garam === null)) { goTo(1); return; }
+
+  state.step = step;
+  document.querySelectorAll('.step-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === step);
+  });
+  updateStepNav();
+}
+
+function updateStepNav() {
+  for (let i = 0; i < 4; i++) {
+    const pill = document.getElementById('pill' + i);
+    pill.className = 'step-pill';
+    if (i < state.step) pill.classList.add('done');
+    else if (i === state.step) pill.classList.add('active');
+  }
+  for (const id of ['line01','line12','line23']) {
+    const idx = parseInt(id[4]);
+    const el = document.getElementById(id);
+    el.className = 'step-line';
+    if (state.step > idx) el.classList.add('done');
+  }
+}
+
+function classify(gula, garam, lemak, pemanis) {
+  function lvGula(v, p) {
+    if (v <= 1) return (p === 'no') ? 'A' : 'B';
+    if (v <= 5) return 'B';
+    if (v <= 10) return 'C';
+    return 'D';
+  }
+  function lvGaram(v) {
+    if (v <= 5) return 'A';
+    if (v <= 120) return 'B';
+    if (v <= 500) return 'C';
+    return 'D';
+  }
+  function lvLemak(v) {
+    if (v <= 0.7) return 'A';
+    if (v <= 1.2) return 'B';
+    if (v <= 2.8) return 'C';
+    return 'D';
+  }
+  const order = ['A','B','C','D'];
+  const lg = lvGula(gula, pemanis);
+  const lga = lvGaram(garam);
+  const ll = lvLemak(lemak);
+  const final = [lg, lga, ll].reduce((m, l) => order.indexOf(l) > order.indexOf(m) ? l : m, 'A');
+  return { gula: lg, garam: lga, lemak: ll, final };
+}
+
+function calculate() {
+  const lv = document.getElementById('inp-lemak').value;
+  if (lv === '') { alert('Mohon isi kandungan lemak jenuh.'); return; }
+  state.lemak = parseFloat(lv);
+  const r = classify(state.gula, state.garam, state.lemak, state.pemanis);
+  state.result = r;
+
+  // Breakdown
+  const bColors = { A: '#1a7a4a', B: '#5aab2e', C: '#f5a623', D: '#d0212a' };
+  const rows = [
+    { label: 'Gula', val: state.gula.toFixed(1) + ' g/100ml', lv: r.gula },
+    { label: 'Garam (Natrium)', val: state.garam.toFixed(0) + ' mg/100ml', lv: r.garam },
+    { label: 'Lemak jenuh', val: state.lemak.toFixed(1) + ' g/100ml', lv: r.lemak },
+  ];
+  let html = rows.map(row => `
+    <div class="breakdown-row">
+      <span class="br-label">${row.label}</span>
+      <span class="br-val">${row.val}</span>
+      <div class="br-badge" style="background:${bColors[row.lv]}">${row.lv}</div>
+    </div>
+  `).join('');
+  html += `<div class="breakdown-row" style="background:#f8fdf9; border-radius:8px; margin-top:8px; padding:10px 12px; border:none;">
+    <span class="br-label" style="font-weight:700; color:var(--text-primary)">Nutri-Level Akhir</span>
+    <span class="br-val" style="font-size:18px; color:${bColors[r.final]}; font-family: Arial Black;">${r.final}</span>
+    <div class="br-badge" style="background:${bColors[r.final]}; width:30px; height:30px; font-size:14px;">${r.final}</div>
+  </div>`;
+  document.getElementById('breakdown-rows').innerHTML = html;
+  document.getElementById('result-info').innerHTML = DESCS[r.final];
+
+  goTo(3);
+  renderPreview(r);
+}
+
+function resetAll() {
+  state = { step: 0, pemanis: null, gula: null, garam: null, lemak: null, result: null };
+  document.querySelectorAll('input[name="pemanis"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById('btn-next0').disabled = true;
+  ['inp-gula','inp-garam','inp-lemak'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('preview-content').innerHTML = `<div class="preview-placeholder"><span class="ph-icon">🏷️</span>Isi form di sebelah kiri untuk melihat preview label Nutri-Level sesuai regulasi.</div>`;
+  document.getElementById('download-card').style.display = 'none';
+  goTo(0);
+}
+
+/* ===== LABEL SVG GENERATOR ===== */
+function makeLabelSVG(level, pct, nutriName, type) {
+  // Colors
+  const C = {
+    A: '#1a7a4a', B: '#5aab2e', C: '#f5a623', D: '#d0212a'
+  };
+  const letters = ['A','B','C','D'];
+
+  if (type === 'horizontal') {
+    // Based exactly on the KMK illustration
+    const W = 340, H = 110;
+    const circleR = 38;
+    const barH = 56;
+    const barY = 44;
+    const startX = 12;
+    const totalBarW = W - startX - 90; // leave room for % box
+    const segW = totalBarW / 4;
+
+    let segs = '';
+    for (let i = 0; i < 4; i++) {
+      const l = letters[i];
+      const x = startX + i * segW;
+      const isActive = l === level;
+      const isFirst = i === 0;
+      const isLast = i === 3;
+      const rx1 = isFirst ? 28 : 0;
+      const rx2 = isLast ? 28 : 0;
+      // Draw segment
+      segs += `<path d="M${x + rx1},${barY} h${segW - rx1 - rx2} q${rx2},0 ${rx2},${rx2} v${barH - rx1 - rx2} q0,${rx2} -${rx2},${rx2} h-${segW - rx1 - rx2} q-${rx1},0 -${rx1},-${rx1} v-${barH - rx1 - rx2} q0,-${rx1} ${rx1},-${rx1} z" fill="${C[l]}" opacity="${isActive ? 1 : 0.38}"/>`;
+    }
+
+    let circles = '';
+    for (let i = 0; i < 4; i++) {
+      const l = letters[i];
+      const cx = startX + (i + 0.5) * segW;
+      const cy = barY + barH / 2;
+      const isActive = l === level;
+      if (isActive) {
+        circles += `<circle cx="${cx}" cy="${cy}" r="${circleR - 6}" fill="${C[l]}" stroke="white" stroke-width="3"/>`;
+        circles += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-family="Arial Black" font-size="36" font-weight="900" fill="white">${l}</text>`;
+      } else {
+        circles += `<text x="${cx}" y="${cy + 9}" text-anchor="middle" font-family="Arial Black" font-size="22" font-weight="900" fill="white" opacity="0.9">${l}</text>`;
+      }
+    }
+
+    // % box
+    const boxX = startX + totalBarW + 4;
+    const boxW = W - boxX - 12;
+    const boxY = barY;
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" rx="20" fill="white" stroke="#dde0d8" stroke-width="1.5"/>
+      <text x="${W/2 - 30}" y="32" text-anchor="middle" font-family="Arial Black" font-size="18" font-weight="900" fill="#1a1c18" letter-spacing="1">NUTRI-LEVEL</text>
+      ${segs}
+      ${circles}
+      <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${barH}" rx="10" fill="white" stroke="#dde0d8" stroke-width="1"/>
+      <text x="${boxX + boxW/2}" y="${boxY + barH/2 - 5}" text-anchor="middle" font-family="Arial Black" font-size="15" font-weight="900" fill="#1a1c18">${pct}%</text>
+      <text x="${boxX + boxW/2}" y="${boxY + barH/2 + 8}" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#5a5f52">${nutriName}</text>
+    </svg>`;
+  }
+
+  // vertical
+  const VW = 100, VH = 260;
+  const segH = VH * 0.62 / 4;
+  const barW = 54;
+  const barX = (VW - barW) / 2;
+  const barStartY = VH * 0.12;
+
+  let vsegs = '';
+  for (let i = 0; i < 4; i++) {
+    const l = letters[i];
+    const y = barStartY + i * segH;
+    const isActive = l === level;
+    const isFirst = i === 0;
+    const isLast = i === 3;
+    vsegs += `<rect x="${barX}" y="${y}" width="${barW}" height="${segH}" rx="${isFirst ? 12 : isLast ? 12 : 0}" fill="${C[l]}" opacity="${isActive ? 1 : 0.38}"/>`;
+    if (isActive) {
+      vsegs += `<circle cx="${barX + barW/2}" cy="${y + segH/2}" r="22" fill="${C[l]}" stroke="white" stroke-width="2.5"/>`;
+    }
+    const fontSize = isActive ? 24 : 16;
+    vsegs += `<text x="${barX + barW/2}" y="${y + segH/2 + (isActive ? 8 : 5)}" text-anchor="middle" font-family="Arial Black" font-size="${fontSize}" font-weight="900" fill="white" opacity="${isActive ? 1 : 0.9}">${l}</text>`;
+  }
+
+  const pctY = barStartY + 4 * segH + 20;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}">
+    <rect x="0" y="0" width="${VW}" height="${VH}" rx="14" fill="white" stroke="#dde0d8" stroke-width="1.5"/>
+    <text x="${VW/2}" y="12" text-anchor="middle" font-family="Arial Black" font-size="7.5" font-weight="900" fill="#1a1c18" letter-spacing="0.5">NUTRI</text>
+    <text x="${VW/2}" y="22" text-anchor="middle" font-family="Arial Black" font-size="7.5" font-weight="900" fill="#1a1c18" letter-spacing="0.5">LEVEL</text>
+    ${vsegs}
+    <text x="${VW/2}" y="${pctY}" text-anchor="middle" font-family="Arial Black" font-size="12" font-weight="900" fill="#1a1c18">${pct}%</text>
+    <text x="${VW/2}" y="${pctY + 12}" text-anchor="middle" font-family="Arial" font-size="7" fill="#5a5f52">${nutriName}</text>
+  </svg>`;
+}
+
+function getTopNutri(r) {
+  const order = ['A','B','C','D'];
+  const items = [
+    { name: 'gula', val: state.gula, lv: r.gula, pct: state.gula },
+    { name: 'garam', val: state.garam / 10, lv: r.garam, pct: +(state.garam / 10).toFixed(1) },
+    { name: 'lemak', val: state.lemak, lv: r.lemak, pct: state.lemak }
+  ];
+  // Find which one determined final level
+  const top = items.reduce((m, i) => order.indexOf(i.lv) >= order.indexOf(m.lv) ? i : m, items[0]);
+  // pct display: gula = g value as %, garam = mg/10 as %, lemak = g as %
+  let pct;
+  if (top.name === 'gula') pct = state.gula.toFixed(1);
+  else if (top.name === 'garam') pct = (state.garam / 10).toFixed(1);
+  else pct = state.lemak.toFixed(1);
+  return { name: top.name, pct };
+}
+
+function renderPreview(r) {
+  const { name, pct } = getTopNutri(r);
+  const svgH = makeLabelSVG(r.final, pct, name, 'horizontal');
+  const svgV = makeLabelSVG(r.final, pct, name, 'vertical');
+
+  document.getElementById('preview-content').innerHTML = `
+    <div style="text-align:center; margin-bottom:1.25rem;">
+      <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">Horizontal</div>
+      <div style="display:flex; justify-content:center;">${svgH}</div>
+    </div>
+    <div style="display:flex; gap:1.5rem; justify-content:center; align-items:flex-start;">
+      <div style="text-align:center;">
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">Vertikal</div>
+        ${svgV}
+      </div>
+      <div style="text-align:center; flex:1;">
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">Nutri-Level</div>
+        <div style="font-size:72px; font-family:Arial Black; font-weight:900; color:${COLORS[r.final].bg}; line-height:1;">${r.final}</div>
+        <div style="font-size:12px; color:var(--text-secondary); margin-top:6px; line-height:1.5;">${DESCS[r.final]}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('download-card').style.display = 'block';
+}
+
+async function downloadLabel(type) {
+  if (!state.result) return;
+  const { name, pct } = getTopNutri(state.result);
+  const svg = makeLabelSVG(state.result.final, pct, name, type);
+
+  const wrapper = document.getElementById('label-canvas-wrapper');
+  wrapper.innerHTML = svg;
+  const svgEl = wrapper.querySelector('svg');
+
+  try {
+    const canvas = await html2canvas(wrapper, {
+      scale: 3,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false
+    });
+    const link = document.createElement('a');
+    link.download = `nutri-level-${state.result.final}-${type}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    wrapper.innerHTML = '';
+  } catch(e) {
+    // Fallback: download SVG
+    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `nutri-level-${state.result.final}-${type}.svg`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+    wrapper.innerHTML = '';
+  }
+}
+</script>
+</body>
+</html>
